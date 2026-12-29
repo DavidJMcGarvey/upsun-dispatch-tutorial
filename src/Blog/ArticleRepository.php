@@ -12,14 +12,19 @@ use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\MarkdownConverter;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
+private const WORDS_PER_MINUTE = 200;
+
 /**
- * Reads blog articles from markdown files committed in the git repository.
- *
- * Each `*.md` file under the articles directory carries YAML front matter for
- * its metadata; the filename (minus extension) becomes the URL slug. Metadata
- * is parsed lazily and memoized; the markdown body is only rendered to HTML
- * when a single article is requested for its detail page.
+ * Estimated reading time in whole minutes, rounding any partial minute
+ * up to a full minute (minimum 1).
  */
+private function readingTime(string $markdown): int
+{
+    $words = str_word_count(strip_tags($markdown));
+
+    // Round up so a partial minute still counts as a full minute.
+    return max(1, intdiv($words, self::WORDS_PER_MINUTE) + 1);
+}
 final class ArticleRepository
 {
     private ?MarkdownConverter $converter = null;
